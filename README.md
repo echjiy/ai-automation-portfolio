@@ -7,7 +7,7 @@ Four working projects that show I can build business tools with AI (Claude): a f
 | 1 | [ShopDesk](01-shopdesk-dashboard/) — inventory & orders dashboard | Front end + back end, database, login, AI assistant over business data | 3001 |
 | 2 | [LeadFlow](02-lead-automation/) — AI lead automation | Webhooks, API integration (Claude, Slack), workflow design, human-in-the-loop | 3002 |
 | 3 | [InvoiceIQ](03-invoice-processor/) — AI invoice processor | AI document extraction + code-based checks, spreadsheet export | 3003 |
-| 4 | [Bukid Brew](04-cafe-website/) — café website | Responsive, accessible site whose contact form feeds Project 2 | 3004 |
+| 4 | [Bukid Brew](04-cafe-website/) — café website · **[live site](https://echjiy.github.io/ai-automation-portfolio/)** | Responsive, accessible site whose contact form feeds Project 2 | 3004 |
 
 **How they connect:** a customer fills in the contact form on the café website (4). The form posts to LeadFlow's webhook (2), where Claude scores the lead and drafts a reply for a person to approve. ShopDesk (1) and InvoiceIQ (3) run the back office.
 

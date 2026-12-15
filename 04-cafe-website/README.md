@@ -1,5 +1,7 @@
 # Bukid Brew Café — Business Website
 
+**Live:** https://echjiy.github.io/ai-automation-portfolio/ (the contact form needs LeadFlow deployed; until then it shows a friendly "couldn't send" message)
+
 A responsive website for a (fictional) local café: hero, menu, catering packages, hours, and a contact form. The form is connected to **LeadFlow (Project 2)**, so every enquiry is scored by AI and lands in the team's inbox automatically.
 
 **Stack:** plain HTML, CSS and JavaScript, with no framework or build step. A tiny Node server is included for local preview only.
