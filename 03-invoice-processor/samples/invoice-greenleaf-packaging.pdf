@@ -1,0 +1,48 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1242 >>
+stream
+BT /F1 20 Tf 60 780 Td (GreenLeaf Packaging Co.) Tj ET
+BT /F1 10 Tf 60 754 Td (88 Industrial Ave, Sample City) Tj ET
+BT /F1 9 Tf 60 740 Td (\(Sample invoice - fictional supplier\)) Tj ET
+BT /F1 16 Tf 60 706 Td (SALES INVOICE) Tj ET
+BT /F1 11 Tf 60 682 Td (Invoice No: GLP-55871) Tj ET
+BT /F1 11 Tf 60 664 Td (Invoice Date: 2026-12-03) Tj ET
+BT /F1 11 Tf 60 646 Td (Due Date: 2026-12-18) Tj ET
+BT /F1 11 Tf 60 624 Td (Bill To: Bukid Brew Cafe, Purok 3, Sample City) Tj ET
+BT /F1 10 Tf 60 594 Td (Description                         Qty      Unit Price        Amount) Tj ET
+BT /F1 10 Tf 60 578 Td (-----------------------------------------------------------------------) Tj ET
+BT /F1 10 Tf 60 562 Td (Paper cups 12oz \(1000 pcs\)            4     PHP 1,850.00     PHP 7,400.00) Tj ET
+BT /F1 10 Tf 60 546 Td (Kraft paper bags \(500 pcs\)            2     PHP 1,200.00     PHP 2,400.00) Tj ET
+BT /F1 10 Tf 60 530 Td (-----------------------------------------------------------------------) Tj ET
+BT /F1 11 Tf 60 510 Td (Subtotal: PHP 9,800.00) Tj ET
+BT /F1 11 Tf 60 492 Td (VAT \(12%\): PHP 1,176.00) Tj ET
+BT /F1 13 Tf 60 474 Td (TOTAL DUE: PHP 11,980.00) Tj ET
+BT /F1 10 Tf 60 444 Td (Payment terms: 15 days. Thank you for your business!) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001535 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1605
+%%EOF

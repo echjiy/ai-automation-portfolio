@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeadFlow — Lead Inbox</title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb; --brand:#7c3aed;
+      --hot:#dc2626; --warm:#d97706; --cold:#2563eb; --ok:#16a34a; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    header { background:#fff; border-bottom:1px solid var(--line); padding:14px 24px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    header h1 { font-size:18px; margin:0; }
+    .muted { color:var(--muted); } .spacer { flex:1; }
+    .badge { font-size:12px; padding:3px 9px; border-radius:999px; background:#ede9fe; color:var(--brand); }
+    main { max-width:1100px; margin:0 auto; padding:20px; }
+    .flow { display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:13px; margin-bottom:18px; }
+    .flow span { background:#fff; border:1px solid var(--line); padding:5px 10px; border-radius:6px; }
+    .flow i { color:var(--muted); font-style:normal; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:18px; }
+    .stat { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+    .stat strong { display:block; font-size:22px; }
+    .filters { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+    button, a.btn { font:inherit; border:1px solid var(--line); background:#fff; color:var(--text); padding:6px 12px; border-radius:8px; cursor:pointer; text-decoration:none; }
+    button.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+    button.active { background:#ede9fe; border-color:#c4b5fd; color:var(--brand); }
+    .lead { background:#fff; border:1px solid var(--line); border-left:4px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+    .lead.hot { border-left-color:var(--hot); } .lead.warm { border-left-color:var(--warm); } .lead.cold { border-left-color:var(--cold); }
+    .lead-head { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .pill { font-size:12px; padding:2px 8px; border-radius:999px; background:#f3f4f6; }
+    .pill.hot { background:#fee2e2; color:var(--hot); } .pill.warm { background:#fef3c7; color:var(--warm); } .pill.cold { background:#dbeafe; color:var(--cold); }
+    .pill.replied { background:#dcfce7; color:var(--ok); }
+    details { margin-top:8px; } summary { cursor:pointer; color:var(--brand); font-size:14px; }
+    textarea { width:100%; min-height:110px; font:inherit; padding:8px; border:1px solid var(--line); border-radius:8px; margin:8px 0; }
+    .steps { display:flex; gap:6px; flex-wrap:wrap; font-size:12px; margin-top:6px; }
+    .steps span { padding:2px 7px; border-radius:4px; background:#f0fdf4; color:var(--ok); }
+    .steps span.fail { background:#fef2f2; color:var(--hot); }
+    .empty { text-align:center; padding:40px; color:var(--muted); background:#fff; border-radius:10px; border:1px dashed var(--line); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LeadFlow</h1><span class="muted">AI lead inbox</span>
+    <span class="spacer"></span>
+    <span id="mode" class="badge"></span>
+    <a class="btn" href="/leads.csv">Export CSV</a>
+  </header>
+  <main>
+    <div class="flow" aria-label="Workflow">
+      <span>📝 Website form</span><i>→</i><span>🔗 Webhook</span><i>→</i><span>✅ Validate</span><i>→</i>
+      <span>🤖 AI scores & drafts reply</span><i>→</i><span>💾 Save</span><i>→</i><span>🔔 Alert team</span><i>→</i><span>👤 Human approves reply</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="muted">Total leads</span><strong id="s-total">0</strong></div>
+      <div class="stat"><span class="muted">🔥 Hot</span><strong id="s-hot">0</strong></div>
+      <div class="stat"><span class="muted">Waiting for reply</span><strong id="s-new">0</strong></div>
+      <div class="stat"><span class="muted">Spam blocked</span><strong id="s-spam">0</strong></div>
+    </div>
+    <div class="filters">
+      <button data-f="" class="active">All</button><button data-f="hot">🔥 Hot</button>
+      <button data-f="warm">🌤️ Warm</button><button data-f="cold">❄️ Cold</button><button data-f="spam">🚫 Spam</button>
+      <span class="spacer"></span><button id="refresh">Refresh</button>
+    </div>
+    <div id="list"></div>
+  </main>
+
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+let filter = "";
+let leads = [];
+
+async function load() {
+  const [health, data] = await Promise.all([fetch("/api/health").then(r => r.json()), fetch("/api/leads").then(r => r.json())]);
+  document.getElementById("mode").textContent = health.aiMode === "live" ? "AI: live (Claude)" : "AI: demo mode";
+  leads = data;
+  document.getElementById("s-total").textContent = leads.filter(l => l.status !== "spam").length;
+  document.getElementById("s-hot").textContent = leads.filter(l => l.priority === "hot").length;
+  document.getElementById("s-new").textContent = leads.filter(l => l.status === "new").length;
+  document.getElementById("s-spam").textContent = leads.filter(l => l.status === "spam").length;
+  render();
+}
+
+function render() {
+  const shown = leads.filter(l => !filter ? l.status !== "spam" : filter === "spam" ? l.status === "spam" : l.priority === filter && l.status !== "spam");
+  const list = document.getElementById("list");
+  if (!shown.length) { list.innerHTML = `<div class="empty">No leads here yet. Run <code>npm run test-leads</code> or submit the café website form.</div>`; return; }
+  list.innerHTML = shown.map(l => `
+    <article class="lead ${esc(l.priority)}">
+      <div class="lead-head">
+        <span class="pill ${esc(l.priority)}">${esc(l.priority)}</span>
+        <span class="pill">${esc(String(l.category).replace(/_/g, " "))}</span>
+        ${l.status === "replied" ? `<span class="pill replied">replied</span>` : ""}
+        <strong>${esc(l.name)}</strong> <span class="muted">${esc(l.email)}</span>
+        <span class="spacer"></span><span class="muted">${new Date(l.received_at).toLocaleString("en-PH")}</span>
+      </div>
+      <p>${esc(l.summary)}</p>
+      <p class="muted"><em>Why: ${esc(l.reasoning)}</em></p>
+      <div class="steps">${(l.steps || []).map(s => `<span class="${s.ok ? "" : "fail"}" title="${esc(s.detail)}">${s.ok ? "✓" : "✗"} ${esc(s.name)}</span>`).join("")}</div>
+      <details><summary>Original message</summary><p>${esc(l.message)}</p></details>
+      ${l.reply_draft && l.status === "new" ? `
+      <details open><summary>AI-drafted reply — review before sending</summary>
+        <textarea data-id="${esc(l.id)}">${esc(l.reply_draft)}</textarea>
+        <button class="primary" data-approve="${esc(l.id)}">Approve & mark replied</button>
+        <button data-close="${esc(l.id)}">Close without reply</button>
+      </details>` : ""}
+    </article>`).join("");
+}
+
+async function patch(id, body) {
+  await fetch(`/api/leads/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  await load();
+}
+
+document.getElementById("list").addEventListener("click", (e) => {
+  const approve = e.target.dataset.approve, close = e.target.dataset.close;
+  if (approve) {
+    const draft = document.querySelector(`textarea[data-id="${CSS.escape(approve)}"]`).value;
+    // In production this would send the email (Gmail API, SendGrid, etc.). Here we record the approval.
+    patch(approve, { status: "replied", reply_draft: draft });
+  }
+  if (close) patch(close, { status: "closed" });
+});
+
+document.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.f;
+  document.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("active", x === b));
+  render();
+}));
+document.getElementById("refresh").addEventListener("click", load);
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>

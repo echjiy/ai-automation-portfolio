@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InvoiceIQ — AI Invoice Processor</title>
+  <style>
+    :root { --bg:#f5f7f6; --card:#fff; --text:#1c2421; --muted:#68736f; --line:#e2e8e5; --brand:#0f766e;
+      --ok:#15803d; --warn:#b45309; --err:#b91c1c; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    header { background:#fff; border-bottom:1px solid var(--line); padding:14px 24px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    header h1 { margin:0; font-size:18px; }
+    .muted { color:var(--muted); } .spacer { flex:1; }
+    .badge { font-size:12px; padding:3px 9px; border-radius:999px; background:#ccfbf1; color:var(--brand); }
+    main { max-width:1100px; margin:0 auto; padding:20px; }
+    .drop { display:block; border:2px dashed #99c9c2; background:#fff; border-radius:12px; padding:36px; text-align:center; cursor:pointer; transition:.15s; }
+    .drop.over { background:#f0fdfa; border-color:var(--brand); }
+    .drop strong { display:block; font-size:17px; margin-bottom:4px; }
+    a.btn, button { font:inherit; border:1px solid var(--line); background:#fff; color:var(--text); padding:6px 12px; border-radius:8px; cursor:pointer; text-decoration:none; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin:18px 0; }
+    .stat { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+    .stat strong { display:block; font-size:22px; }
+    .queue { margin-top:10px; font-size:14px; }
+    .inv { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+    .inv-head { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .status { font-size:12px; font-weight:600; padding:2px 9px; border-radius:999px; }
+    .status.ok { background:#dcfce7; color:var(--ok); } .status.check { background:#fef3c7; color:var(--warn); } .status.needs_review { background:#fee2e2; color:var(--err); }
+    .total { font-size:18px; font-weight:600; font-variant-numeric:tabular-nums; }
+    .meta { display:flex; gap:18px; flex-wrap:wrap; font-size:14px; color:var(--muted); margin:6px 0; }
+    .flags { list-style:none; padding:0; margin:8px 0 0; font-size:14px; }
+    .flags li { padding:4px 8px; border-radius:6px; margin-bottom:4px; }
+    .flags .error { background:#fef2f2; color:var(--err); } .flags .warning { background:#fffbeb; color:var(--warn); } .flags .info { background:#f3f4f6; color:var(--muted); }
+    details summary { cursor:pointer; color:var(--brand); font-size:14px; margin-top:8px; }
+    table { width:100%; border-collapse:collapse; font-size:14px; margin-top:6px; }
+    th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); } th { color:var(--muted); font-weight:500; }
+    .num { text-align:right; font-variant-numeric:tabular-nums; }
+    .empty { text-align:center; padding:30px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>InvoiceIQ</h1><span class="muted">AI invoice processor</span>
+    <span class="spacer"></span><span id="mode" class="badge"></span>
+    <a class="btn" href="/invoices.csv">Export to spreadsheet (CSV)</a>
+  </header>
+  <main>
+    <label class="drop" id="drop">
+      <strong>Drop invoices here or click to upload</strong>
+      <span class="muted">PDF, PNG, JPG or WEBP · up to 10 MB each · several at once is fine</span>
+      <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple hidden />
+    </label>
+    <div id="queue" class="queue" aria-live="polite"></div>
+
+    <div class="stats">
+      <div class="stat"><span class="muted">Processed</span><strong id="s-count">0</strong></div>
+      <div class="stat"><span class="muted">✅ Ready to pay</span><strong id="s-ok">0</strong></div>
+      <div class="stat"><span class="muted">⚠️ Need review</span><strong id="s-review">0</strong></div>
+      <div class="stat"><span class="muted">Total value</span><strong id="s-value">₱0</strong></div>
+    </div>
+    <div id="list"></div>
+  </main>
+
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmt = (n, cur = "PHP") => n == null ? "—" : (cur === "PHP" ? "₱" : (cur ? cur + " " : "")) + Number(n).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const TYPES = { pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+const LABEL = { ok: "Ready to pay", check: "Check", needs_review: "Needs review" };
+
+async function load() {
+  const [health, rows] = await Promise.all([fetch("/api/health").then(r => r.json()), fetch("/api/invoices").then(r => r.json())]);
+  document.getElementById("mode").textContent = health.aiMode === "live" ? "AI: live (Claude)" : "AI: demo mode";
+  document.getElementById("s-count").textContent = rows.length;
+  document.getElementById("s-ok").textContent = rows.filter(r => r.status === "ok").length;
+  document.getElementById("s-review").textContent = rows.filter(r => r.status !== "ok").length;
+  document.getElementById("s-value").textContent = fmt(rows.reduce((s, r) => s + (r.total || 0), 0));
+
+  document.getElementById("list").innerHTML = rows.length ? rows.map(r => `
+    <article class="inv">
+      <div class="inv-head">
+        <span class="status ${esc(r.status)}">${LABEL[r.status] || esc(r.status)}</span>
+        <strong>${esc(r.vendor_name || "Unknown vendor")}</strong>
+        <span class="muted">#${esc(r.invoice_number || "—")}</span>
+        <span class="spacer"></span><span class="total">${fmt(r.total, r.currency)}</span>
+        <button data-del="${esc(r.id)}" title="Remove">✕</button>
+      </div>
+      <div class="meta"><span>📄 ${esc(r.filename)}</span><span>Issued ${esc(r.invoice_date || "—")}</span><span>Due ${esc(r.due_date || "—")}</span>
+        <span>Subtotal ${fmt(r.subtotal, r.currency)}</span><span>Tax ${fmt(r.tax, r.currency)}</span></div>
+      ${r.flags.length ? `<ul class="flags">${r.flags.map(f => `<li class="${esc(f.level)}">${f.level === "error" ? "✗" : f.level === "warning" ? "!" : "i"} ${esc(f.text)}</li>`).join("")}</ul>` : ""}
+      ${r.line_items.length ? `<details><summary>${r.line_items.length} line items</summary><table>
+        <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead>
+        <tbody>${r.line_items.map(li => `<tr><td>${esc(li.description)}</td><td class="num">${li.quantity ?? "—"}</td><td class="num">${fmt(li.unit_price, r.currency)}</td><td class="num">${fmt(li.amount, r.currency)}</td></tr>`).join("")}</tbody>
+      </table></details>` : ""}
+    </article>`).join("") : `<div class="empty">No invoices yet. Run <code>npm run samples</code>, then upload the files from the <code>samples</code> folder.</div>`;
+}
+
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function upload(files) {
+  const queue = document.getElementById("queue");
+  for (const file of files) {
+    const line = document.createElement("div");
+    line.textContent = `⏳ Reading ${file.name}…`;
+    queue.prepend(line);
+    const mediaType = TYPES[file.name.split(".").pop().toLowerCase()];
+    try {
+      if (!mediaType) throw new Error("Unsupported file type.");
+      if (file.size > 10 * 1024 * 1024) throw new Error("File is larger than 10 MB.");
+      const res = await fetch("/api/extract", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: file.name, mediaType, data: await toBase64(file) }) });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error);
+      line.textContent = `✅ ${file.name} — ${LABEL[body.status]}`;
+    } catch (e) {
+      line.textContent = `❌ ${file.name} — ${e.message}`;
+    }
+    await load();
+  }
+}
+
+const drop = document.getElementById("drop");
+document.getElementById("file").addEventListener("change", (e) => { upload([...e.target.files]); e.target.value = ""; });
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); upload([...e.dataTransfer.files]); });
+document.getElementById("list").addEventListener("click", async (e) => {
+  if (!e.target.dataset.del) return;
+  await fetch(`/api/invoices/${e.target.dataset.del}`, { method: "DELETE" });
+  load();
+});
+load();
+</script>
+</body>
+</html>

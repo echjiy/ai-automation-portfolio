@@ -1,0 +1,17 @@
+{
+  "name": "invoiceiq-processor",
+  "version": "1.0.0",
+  "description": "AI invoice data extraction with automatic math and duplicate checks",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "samples": "node scripts/make-samples.js",
+    "reset": "node -e \"require('fs').rmSync('data',{recursive:true,force:true})\""
+  },
+  "engines": { "node": ">=20.6" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "express": "^5.1.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "bukid-brew-website",
+  "version": "1.0.0",
+  "description": "Responsive small-business website whose contact form feeds an AI lead pipeline",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  }
+}

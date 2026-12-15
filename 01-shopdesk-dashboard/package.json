@@ -1,0 +1,16 @@
+{
+  "name": "shopdesk-dashboard",
+  "version": "1.0.0",
+  "description": "Internal inventory and orders dashboard with an AI assistant",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "reset": "node -e \"require('fs').rmSync('data',{recursive:true,force:true})\""
+  },
+  "engines": { "node": ">=22.5" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "express": "^5.1.0"
+  }
+}

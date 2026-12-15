@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ShopDesk — Inventory & Orders</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Login -->
+  <main id="login-view" class="login" hidden>
+    <form id="login-form" class="card login-card">
+      <h1>ShopDesk</h1>
+      <p class="muted">Inventory & orders for small shops</p>
+      <label>Email <input name="email" type="email" required autocomplete="username" /></label>
+      <label>Password <input name="password" type="password" required autocomplete="current-password" /></label>
+      <button type="submit">Log in</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <!-- App -->
+  <div id="app-view" hidden>
+    <header class="topbar">
+      <strong>ShopDesk</strong>
+      <nav>
+        <button class="tab active" data-tab="overview">Overview</button>
+        <button class="tab" data-tab="products">Products</button>
+        <button class="tab" data-tab="orders">Orders</button>
+      </nav>
+      <span class="spacer"></span>
+      <span id="ai-mode" class="badge"></span>
+      <span id="user-name" class="muted"></span>
+      <button id="logout" class="ghost">Log out</button>
+    </header>
+
+    <main class="content">
+      <!-- Overview -->
+      <section id="tab-overview">
+        <div class="kpis">
+          <div class="card kpi"><span class="muted">Revenue (30 days)</span><strong id="kpi-revenue">–</strong></div>
+          <div class="card kpi"><span class="muted">Orders (30 days)</span><strong id="kpi-orders">–</strong></div>
+          <div class="card kpi"><span class="muted">Inventory value</span><strong id="kpi-inventory">–</strong></div>
+          <div class="card kpi warn"><span class="muted">Low-stock items</span><strong id="kpi-low">–</strong></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Ask about your business</h2>
+            <form id="ask-form" class="row">
+              <input name="question" maxlength="500" placeholder="e.g. What should I reorder this week?" required />
+              <button type="submit">Ask</button>
+            </form>
+            <div class="chips">
+              <button class="chip" type="button">What should I reorder this week?</button>
+              <button class="chip" type="button">Which category earns the most?</button>
+              <button class="chip" type="button">Any products I should stop stocking?</button>
+            </div>
+            <div id="ask-result" class="ask-result" aria-live="polite"></div>
+          </div>
+
+          <div class="card">
+            <h2>Revenue by category</h2>
+            <div id="category-bars" class="bars"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Low stock</h2>
+            <table><thead><tr><th>SKU</th><th>Product</th><th class="num">Stock</th><th class="num">Reorder at</th></tr></thead>
+              <tbody id="low-stock"></tbody></table>
+          </div>
+          <div class="card">
+            <h2>Top products</h2>
+            <table><thead><tr><th>Product</th><th class="num">Units</th><th class="num">Revenue</th></tr></thead>
+              <tbody id="top-products"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products -->
+      <section id="tab-products" hidden>
+        <div class="card">
+          <h2 id="product-form-title">Add product</h2>
+          <form id="product-form" class="form-grid">
+            <input type="hidden" name="id" />
+            <label>SKU <input name="sku" required maxlength="20" /></label>
+            <label>Name <input name="name" required maxlength="100" /></label>
+            <label>Category <input name="category" required maxlength="50" list="categories" /></label>
+            <datalist id="categories"></datalist>
+            <label>Price (₱) <input name="price" type="number" min="0" step="0.01" required /></label>
+            <label>Stock <input name="stock" type="number" min="0" step="1" required /></label>
+            <label>Reorder level <input name="reorder_level" type="number" min="0" step="1" value="10" required /></label>
+            <div class="form-actions">
+              <button type="submit">Save</button>
+              <button type="button" id="product-cancel" class="ghost" hidden>Cancel edit</button>
+            </div>
+          </form>
+          <p id="product-error" class="error" role="alert"></p>
+        </div>
+        <div class="card">
+          <div class="row"><h2>All products</h2><span class="spacer"></span>
+            <input id="product-search" placeholder="Search…" class="search" /></div>
+          <table><thead><tr><th>SKU</th><th>Name</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th></th></tr></thead>
+            <tbody id="products-body"></tbody></table>
+        </div>
+      </section>
+
+      <!-- Orders -->
+      <section id="tab-orders" hidden>
+        <div class="card">
+          <h2>New order</h2>
+          <form id="order-form" class="form-grid">
+            <label>Customer <input name="customer" required maxlength="80" /></label>
+            <label>Product <select name="product_id" required></select></label>
+            <label>Quantity <input name="quantity" type="number" min="1" step="1" value="1" required /></label>
+            <div class="form-actions"><button type="submit">Create order</button></div>
+          </form>
+          <p id="order-error" class="error" role="alert"></p>
+        </div>
+        <div class="card">
+          <h2>Recent orders</h2>
+          <table><thead><tr><th>Date</th><th>Customer</th><th>Product</th><th class="num">Qty</th><th class="num">Total</th></tr></thead>
+            <tbody id="orders-body"></tbody></table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

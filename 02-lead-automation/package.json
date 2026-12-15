@@ -1,0 +1,17 @@
+{
+  "name": "leadflow-automation",
+  "version": "1.0.0",
+  "description": "Webhook lead pipeline: validate, AI-classify, save, notify, draft reply",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test-leads": "node scripts/send-test-leads.js",
+    "reset": "node -e \"require('fs').rmSync('data',{recursive:true,force:true})\""
+  },
+  "engines": { "node": ">=20.6" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "express": "^5.1.0"
+  }
+}

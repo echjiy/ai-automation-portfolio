@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bukid Brew Café — Local coffee, slow mornings</title>
+  <meta name="description" content="Bukid Brew Café serves locally grown coffee, merienda and catering for offices and events." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <a href="#top" class="logo">☕ Bukid Brew</a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <nav id="nav-links">
+      <a href="#menu">Menu</a>
+      <a href="#catering">Catering</a>
+      <a href="#visit">Visit</a>
+      <a href="#contact" class="nav-cta">Get in touch</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Locally grown · Freshly roasted</p>
+        <h1>Coffee from the farm<br />to your morning.</h1>
+        <p class="lead">We brew beans from small Mindanao farms, bake our merienda every morning, and cater offices and celebrations across the city.</p>
+        <div class="hero-actions">
+          <a href="#menu" class="btn">See the menu</a>
+          <a href="#contact" class="btn btn-ghost">Book catering</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 200 200" width="100%" height="100%">
+          <circle cx="100" cy="100" r="90" fill="#f3e2c7" />
+          <path d="M55 85 h80 v40 a35 35 0 0 1 -35 35 h-10 a35 35 0 0 1 -35 -35z" fill="#6b3f1d" />
+          <path d="M135 95 h10 a15 15 0 0 1 0 30 h-12" fill="none" stroke="#6b3f1d" stroke-width="8" />
+          <ellipse cx="95" cy="85" rx="40" ry="8" fill="#3b2210" />
+          <path d="M80 70 q-8 -12 0 -24 M98 66 q-8 -12 0 -24 M116 70 q-8 -12 0 -24" fill="none" stroke="#b08968" stroke-width="4" stroke-linecap="round" />
+        </svg>
+      </div>
+    </section>
+
+    <section id="menu" class="section">
+      <h2>Menu</h2>
+      <p class="section-lead">Prices in pesos. Ask about our oat and coconut milk options.</p>
+      <div class="menu-grid">
+        <div class="menu-col">
+          <h3>Coffee</h3>
+          <ul class="menu-list">
+            <li><span>Barako Brewed</span><span>₱90</span></li>
+            <li><span>Spanish Latte</span><span>₱150</span></li>
+            <li><span>Tablea Mocha</span><span>₱165</span></li>
+            <li><span>Iced Coconut Cold Brew</span><span>₱170</span></li>
+          </ul>
+        </div>
+        <div class="menu-col">
+          <h3>Non-coffee</h3>
+          <ul class="menu-list">
+            <li><span>Calamansi Honey Cooler</span><span>₱110</span></li>
+            <li><span>Hot Tsokolate</span><span>₱130</span></li>
+            <li><span>Ube Milk</span><span>₱140</span></li>
+            <li><span>Lemongrass Tea</span><span>₱95</span></li>
+          </ul>
+        </div>
+        <div class="menu-col">
+          <h3>Merienda</h3>
+          <ul class="menu-list">
+            <li><span>Ensaymada</span><span>₱75</span></li>
+            <li><span>Banana Turon (3 pcs)</span><span>₱80</span></li>
+            <li><span>Cheese Pandesal (4 pcs)</span><span>₱70</span></li>
+            <li><span>Bibingka Slice</span><span>₱85</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="catering" class="section alt">
+      <h2>Catering & events</h2>
+      <p class="section-lead">Coffee bars and merienda trays for offices, seminars, birthdays and weddings.</p>
+      <div class="cards">
+        <article class="card">
+          <h3>Office Merienda</h3>
+          <p>Brewed coffee and pastries for 15–50 people. Delivered and set up.</p>
+          <p class="price">from ₱250 / person</p>
+        </article>
+        <article class="card">
+          <h3>Mobile Coffee Bar</h3>
+          <p>A barista and espresso setup at your venue for up to 4 hours.</p>
+          <p class="price">from ₱18,000</p>
+        </article>
+        <article class="card">
+          <h3>Bulk Beans</h3>
+          <p>Roasted beans for restaurants and offices. Weekly or monthly delivery.</p>
+          <p class="price">from ₱1,400 / kg</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="visit" class="section visit">
+      <div>
+        <h2>Visit us</h2>
+        <p>Purok 3, Sample Street<br />Sample City</p>
+        <table class="hours" aria-label="Opening hours">
+          <tr><th>Mon – Fri</th><td>7:00 AM – 8:00 PM</td></tr>
+          <tr><th>Saturday</th><td>8:00 AM – 9:00 PM</td></tr>
+          <tr><th>Sunday</th><td>8:00 AM – 6:00 PM</td></tr>
+        </table>
+      </div>
+      <div class="visit-note">
+        <p><strong>Free Wi-Fi</strong> and plenty of outlets for studying and remote work.</p>
+        <p><strong>Pet friendly</strong> outdoor seating.</p>
+      </div>
+    </section>
+
+    <section id="contact" class="section alt">
+      <h2>Get in touch</h2>
+      <p class="section-lead">Catering, bulk orders, or a question — we reply within one business day.</p>
+      <form id="contact-form" class="contact-form" novalidate>
+        <div class="field"><label for="name">Name *</label><input id="name" name="name" required maxlength="100" autocomplete="name" /></div>
+        <div class="field"><label for="email">Email *</label><input id="email" name="email" type="email" required maxlength="200" autocomplete="email" /></div>
+        <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel" /></div>
+        <div class="field"><label for="company">Company / event</label><input id="company" name="company" maxlength="100" /></div>
+        <div class="field full"><label for="message">How can we help? *</label>
+          <textarea id="message" name="message" rows="5" required maxlength="3000" placeholder="e.g. Coffee bar for 60 guests on March 14, around 2–5 PM"></textarea></div>
+        <!-- Honeypot: hidden from people, bots fill it in and get ignored. -->
+        <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off" /></div>
+        <div class="full form-footer">
+          <button type="submit" class="btn">Send message</button>
+          <p id="form-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© <span id="year"></span> Bukid Brew Café</p>
+    <p class="demo-note">Portfolio demo — Bukid Brew is a fictional business.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
