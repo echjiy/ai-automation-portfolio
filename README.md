@@ -67,7 +67,7 @@ git branch -M main
 ```
 
 ```powershell
-git remote add origin https://github.com/YOUR-USERNAME/ai-automation-portfolio.git
+git remote add origin https://github.com/echjiy/ai-automation-portfolio.git
 ```
 
 ```powershell
